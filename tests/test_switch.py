@@ -133,7 +133,7 @@ async def test_switch(hass, bypass_validate_input_and_control):
 
     switch_shared_power: EVSmartChargingSwitchSharedPower = hass.data[
         "entity_components"
-    ][SWITCH].get_entity("switch.ev_smart_charging_shared_power")
+    ][SWITCH].get_entity("switch.ev_smart_charging_power_sharing")
     assert isinstance(switch_shared_power, EVSmartChargingSwitchSharedPower)
     assert coordinator.switch_shared_power is False
     await switch_shared_power.async_turn_on()

@@ -113,7 +113,7 @@
             "opportunistic_type2_charging": { "name": "Opportunistisk type 2 lading" },
             "low_price_charging": { "name": "Lad ved lav pris" },
             "low_soc_charging": { "name": "Lad ved lavt ladenivå (SOC)" },
-            "shared_power": { "name": "Deler effekt med andre ladere" }
+            "power_sharing": { "name": "Effektdeling med andre ladere" }
         }
     }
 }

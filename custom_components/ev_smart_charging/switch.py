@@ -19,7 +19,7 @@ from .const import (
     ENTITY_KEY_KEEP_ON_SWITCH,
     ENTITY_KEY_LOW_SOC_CHARGING_SWITCH,
     ENTITY_KEY_OPPORTUNISTIC_SWITCH,
-    ENTITY_KEY_SHARED_POWER_SWITCH,
+    ENTITY_KEY_POWER_SHARING_SWITCH,
     ICON_CONNECTION,
     SWITCH,
 )
@@ -303,7 +303,7 @@ class EVSmartChargingSwitchOpportunisticType2(EVSmartChargingSwitch):
 class EVSmartChargingSwitchSharedPower(EVSmartChargingSwitch):
     """EV Smart Charging shared power switch class."""
 
-    _entity_key = ENTITY_KEY_SHARED_POWER_SWITCH
+    _entity_key = ENTITY_KEY_POWER_SHARING_SWITCH
 
     def __init__(self, entry, coordinator: EVSmartChargingCoordinator):
         _LOGGER.debug("EVSmartChargingSwitchSharedPower.__init__()")
