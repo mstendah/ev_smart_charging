@@ -128,6 +128,7 @@ Attribute | Description
 `opportunistic` | `true` if an opportunistic charging feature has been triggered.
 `raw_two_days` | The electricity price today and tomorrow from the electricity price entity.
 `charging_schedule` | The calculated charging schedule. Can be used by an ApexCharts card to visulize the planned charging, see below.
+`charging_speed_schedule` | The planned charging speed, in percent per hour, for each 15-minute interval of the charging schedule. If the charger shares its power with other chargers, see `switch.ev_smart_charging_shared_power`, the charging speed is lower during the intervals when several chargers are scheduled to charge.
 
 ## Lovelace UI
 
