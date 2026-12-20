@@ -874,6 +874,29 @@ class EVSmartChargingCoordinator:
             if item["value"]
         }
 
+    def get_charging_speed_schedule(self) -> list:
+        """Get the planned charging speed [%/h] for each quarter.
+        The charging speed is divided equally between the chargers sharing power
+        that plan to charge during the same quarter."""
+        if self._charging_schedule is None:
+            return None
+        shared_quarters = self.get_shared_quarters()
+        charging_speed_schedule = []
+        for item in self._charging_schedule:
+            value = 0.0
+            if item["value"]:
+                value = self.charging_pct_per_hour / (
+                    1 + shared_quarters.get(dt.as_utc(item["start"]), 0)
+                )
+            charging_speed_schedule.append(
+                {
+                    "start": dt.as_local(item["start"]),
+                    "end": dt.as_local(item["end"]),
+                    "value": round(value, 2),
+                }
+            )
+        return charging_speed_schedule
+
     async def update_shared_power(self, depth: int = 0):
         """Tell the other chargers sharing power if the plan has changed"""
         planned_quarters = self.get_planned_quarters()
@@ -1162,6 +1185,7 @@ class EVSmartChargingCoordinator:
         _LOGGER.debug("Current price = %s", self.sensor.current_price)
         await self.update_state()  # Update the charging status
         await self.update_shared_power(shared_power_depth)
+        self.sensor.charging_speed_schedule = self.get_charging_speed_schedule()
 
     def get_entity_id_from_unique_id(self, unique_id: str) -> str:
         """Get the Entity ID for the entity with the unique_id"""

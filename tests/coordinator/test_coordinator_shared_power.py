@@ -55,6 +55,19 @@ async def setup_coordinator(
     return coordinator
 
 
+def get_charging_speeds(coordinator: EVSmartChargingCoordinator) -> set:
+    """Get the charging speeds used in the charging speed schedule.
+    The number of quarters must match the charging schedule."""
+    schedule = coordinator.sensor.charging_schedule
+    speed_schedule = coordinator.sensor.charging_speed_schedule
+    assert len(speed_schedule) == len(schedule)
+    for item, speed_item in zip(schedule, speed_schedule):
+        assert item["start"] == speed_item["start"]
+        assert item["end"] == speed_item["end"]
+        assert (item["value"] != 0) == (speed_item["value"] != 0)
+    return {item["value"] for item in speed_schedule if item["value"] != 0}
+
+
 # pylint: disable=unused-argument
 async def test_coordinator_shared_power(
     hass: HomeAssistant, skip_service_calls, set_cet_timezone, freezer
@@ -79,6 +92,8 @@ async def test_coordinator_shared_power(
     assert coordinator2.scheduler.get_charging_number_of_quarters() == 8
     assert coordinator1.get_shared_quarters() == {}
     assert coordinator1.get_planned_quarters() == set()
+    assert get_charging_speeds(coordinator1) == {6.0}
+    assert get_charging_speeds(coordinator2) == {6.0}
 
     # Only one charger with shared power. No change.
     await coordinator1.switch_shared_power_update(True)
@@ -95,6 +110,12 @@ async def test_coordinator_shared_power(
     assert coordinator2.scheduler.get_charging_number_of_quarters() == 16
     assert coordinator1.get_planned_quarters() == coordinator2.get_planned_quarters()
     assert set(coordinator1.get_shared_quarters().values()) == {1}
+    assert get_charging_speeds(coordinator1) == {3.0}
+    assert get_charging_speeds(coordinator2) == {3.0}
+    assert (
+        coordinator1.sensor.extra_state_attributes["charging_speed_schedule"]
+        == coordinator1.sensor.charging_speed_schedule
+    )
 
     # A new update does not change anything.
     await coordinator1.update_sensors()
@@ -108,6 +129,7 @@ async def test_coordinator_shared_power(
     await hass.async_block_till_done()
     assert coordinator2.get_planned_quarters() == set()
     assert coordinator1.scheduler.get_charging_number_of_quarters() == 8
+    assert get_charging_speeds(coordinator1) == {6.0}
 
     # The second EV is connected again.
     await coordinator2.switch_ev_connected_update(True)
